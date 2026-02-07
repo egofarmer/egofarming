@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>love</title>
+
+<style>
+
+/* LOAD POPSTAR FONT */
+@font-face {
+  font-family: "Popstar";
+  src: url("font/popstar.ttf") format("truetype");
+}
+
+body {
+  margin: 0;
+  height: 100vh;
+  overflow: hidden;
+  background: grey;
+  font-family: Popstar, sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+}
+
+/* START BUTTON */
+#startBtn {
+  font-size: 2.5rem;
+  padding: 20px 40px;
+  background: white;
+  border: 4px solid black;
+  border-radius: 999px;
+  cursor: pointer;
+  z-index: 10;
+}
+
+/* MAIN TEXT */
+#textBox {
+  display: none;
+  position: relative;
+  text-align: center;
+}
+
+#hi {
+  font-size: 3rem;
+  color: white;
+  -webkit-text-stroke: 3px black;
+}
+
+#love {
+  font-size: 8rem;
+  color: white;
+  -webkit-text-stroke: 6px black;
+  position: relative;
+  display: inline-block;
+}
+
+/* FOREVER GLOW */
+#forever {
+  font-size: 3rem;
+  color: white;
+  -webkit-text-stroke: 2px black;
+  text-shadow: 0 0 20px white;
+}
+
+/* PAW IMAGE (lower left) */
+#paw {
+  position: absolute;
+  left: -180px;
+  bottom: -80px;
+  width: 220px;
+}
+
+/* PANDA IMAGE (upper right, bouncing) */
+#pnda {
+  position: absolute;
+  right: -140px;
+  top: -60px;
+  width: 150px;
+  animation: bounce 2s infinite ease-in-out;
+}
+
+@keyframes bounce {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-20px); }
+}
+
+/* HEARTS */
+.heart {
+  position: absolute;
+  opacity: 0;
+  animation: floatFade 6s linear forwards;
+}
+
+@keyframes floatFade {
+  0% { transform: translateY(100vh) scale(0.6); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: translateY(-20vh) scale(1.3); opacity: 0; }
+}
+
+/* CLICK "KODA" TEXT */
+.koda {
+  position: absolute;
+  font-size: 5rem;
+  color: white;
+  -webkit-text-stroke: 3px black;
+  pointer-events: none;
+}
+
+</style>
+</head>
+
+<body>
+
+<button id="startBtn">click me ♡</button>
+
+<div id="textBox">
+  <div id="hi">hi,</div>
+
+  <div id="love">
+    i love you
+    <img id="pnda" src="images/pnda.png">
+    <img id="paw" src="images/paw.png">
+  </div>
+
+  <div id="forever">forever</div>
+</div>
+
+<audio id="music" src="music/music.mp3"></audio>
+
+<script>
+const startBtn = document.getElementById("startBtn");
+const textBox = document.getElementById("textBox");
+const music = document.getElementById("music");
+
+/* HEART FILES */
+const hearts = [
+  "images/whiteheart.png",
+  "images/blackheart.png",
+  "images/whiteheart.png",
+  "images/blackheart.png"
+];
+
+function spawnHeart() {
+  const h = document.createElement("img");
+  h.src = hearts[Math.floor(Math.random() * hearts.length)];
+  h.className = "heart";
+  h.style.left = Math.random() * 100 + "vw";
+  h.style.width = (40 + Math.random() * 60) + "px";
+  document.body.appendChild(h);
+  setTimeout(() => h.remove(), 7000);
+}
+
+/* START BUTTON */
+startBtn.onclick = () => {
+  startBtn.remove();
+  textBox.style.display = "block";
+
+  /* MUSIC FADE IN FROM 0:40 */
+  music.currentTime = 40;
+  music.volume = 0;
+  music.play();
+
+  let v = 0;
+  const fade = setInterval(() => {
+    v += 0.02;
+    music.volume = v;
+    if (v >= 1) clearInterval(fade);
+  }, 120);
+
+  /* HEARTS LOOP */
+  setInterval(spawnHeart, 250);
+};
+
+/* CLICK ANYWHERE = SPAWN "KODA" */
+document.body.addEventListener("click", (e) => {
+  if (e.target.id === "startBtn") return;
+
+  const k = document.createElement("div");
+  k.className = "koda";
+  k.textContent = "koda";
+  k.style.left = e.clientX + "px";
+  k.style.top = e.clientY + "px";
+  document.body.appendChild(k);
+
+  setTimeout(() => k.remove(), 2000);
+});
+</script>
+
+</body>
+</html>
